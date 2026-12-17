@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import { CookieConsentBar } from "./CookieConsentBar";
 import {
@@ -23,22 +23,35 @@ type Props = {
  * decide, a barra aparece e nenhum script de terceiro é carregado. Os IDs já
  * chegam validados pelo AnalyticsProvider, então podem ir para o snippet.
  */
+// A escolha vem do localStorage via useSyncExternalStore: no SSR e na hidratação
+// o valor é "pending" (não renderiza nada); no cliente, lê o storage direto.
+// Se o storage estiver bloqueado (modo privado), a escolha vale só nesta aba.
+const PENDING = "pending" as const;
+const listeners = new Set<() => void>();
+let sessionChoice: ConsentChoice | null = null;
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+const getSnapshot = (): ConsentChoice | null => readConsent(browserConsentStorage()) ?? sessionChoice;
+const getServerSnapshot = (): typeof PENDING => PENDING;
+
+function decide(next: ConsentChoice) {
+  writeConsent(browserConsentStorage(), next);
+  sessionChoice = next;
+  listeners.forEach((l) => l());
+}
+
 export function AnalyticsConsent({ gaMeasurementId, metaPixelId }: Props) {
-  const [choice, setChoice] = useState<ConsentChoice | null>(null);
-  const [ready, setReady] = useState(false);
+  const choice = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const hasTrackers = Boolean(gaMeasurementId || metaPixelId);
 
-  useEffect(() => {
-    setChoice(readConsent(browserConsentStorage()));
-    setReady(true);
-  }, []);
-
-  function decide(next: ConsentChoice) {
-    writeConsent(browserConsentStorage(), next);
-    setChoice(next);
-  }
-
-  if (!ready || !hasTrackers) return null;
+  if (choice === PENDING || !hasTrackers) return null;
 
   if (shouldShowConsentBar(choice, hasTrackers)) {
     return <CookieConsentBar onAccept={() => decide("granted")} onDecline={() => decide("denied")} />;

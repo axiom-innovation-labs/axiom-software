@@ -23,7 +23,7 @@ Rever o diff: `git log --oneline main..feat/interactive-upgrade` e `git diff mai
 
 - [ ] `npx -y pnpm@10.32.0 install` (o `pnpm` global trava neste repo por causa do `packageManager`)
 - [ ] `npx tsc --noEmit`
-- [ ] `npx -y pnpm@10.32.0 test` (55 testes)
+- [ ] `npx -y pnpm@10.32.0 test` (61 testes)
 - [ ] `npx eslint src` (o `pnpm lint` sozinho falha por causa da pasta `dev/` versionada desde o primeiro commit)
 - [ ] `npx -y pnpm@10.32.0 build`
 - [ ] O deploy de preview da branch (Vercel ou similar) sobe sem erro
@@ -99,13 +99,14 @@ e faça um novo deploy:
 
 - [ ] **Sem as duas variáveis:** nenhum script de terceiros carrega e os eventos viram no-op (comportamento atual)
 - [ ] Um ID com formato inválido é ignorado (o script daquele serviço não carrega)
-- [ ] Com os IDs: o GA4 DebugView e o Meta Events Manager → Test Events recebem `page_view`/`PageView`
-- [ ] Clicar "Falar com o CTO" no hero, em Problems e no footer gera `cta_founder_click`
-  (com `button_location` = `hero` / `problems` / `footer`) e `InitiateCheckout` no Pixel
-- [ ] O link do footer gera também `social_click` (`network: whatsapp`)
+- [ ] **LGPD:** com os IDs, a barra "Aceitar / Recusar" aparece na primeira visita. Nenhum script de
+  terceiros carrega antes do "Aceitar"; "Recusar" fica salvo (`localStorage` `axiom_consent_v1`) e a barra não volta
+- [ ] Depois do "Aceitar": o GA4 DebugView e o Meta Events Manager → Test Events recebem `page_view`/`PageView`
+- [ ] Clicar "Falar com o CTO" no hero e em Problems gera `cta_founder_click`
+  (com `button_location` = `hero` / `problems`) e `InitiateCheckout` no Pixel
+- [ ] O link de WhatsApp do footer gera só `social_click` (`network: whatsapp`, `button_location: footer`)
 - [ ] "Ver a operação ao vivo ↓" e o botão pausar/retomar do Live Ops geram `simulator_interact`
   (`open_from_hero`, `pause`, `resume`), no máximo 1 por ação a cada 2 s
-- [ ] **LGPD:** GA4 e Pixel carregam sem banner de consentimento. Decida se precisa de um antes de ligar os IDs
 - [ ] No GA4, registre `button_location`, `plan_type`, `network`, `simulator`, `action` e `app_name`
   como dimensões personalizadas (escopo de evento) para aparecerem nos relatórios
 
