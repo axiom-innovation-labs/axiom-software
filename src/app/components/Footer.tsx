@@ -17,7 +17,6 @@ export default function Footer() {
           href="https://wa.me/5581994532077"
           target="_blank"
           rel="noopener noreferrer"
-          cta={{ buttonLocation: "footer" }}
           social={{ network: "whatsapp", buttonLocation: "footer" }}
           className="link-underline w-fit text-white"
         >
