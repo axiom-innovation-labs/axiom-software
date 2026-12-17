@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { trackCtaClick } from "@/lib/analytics/track";
 import GlassCard from "./GlassCard";
 
 const items = [
@@ -79,6 +80,7 @@ export default function Problems() {
           href="https://wa.me/5581994532077"
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackCtaClick("problems")}
           className="rounded-full border border-brand-cyan/60 bg-brand-cyan/10 px-7 py-3.5 font-display text-sm uppercase tracking-widest text-white transition-colors hover:bg-brand-cyan hover:text-black"
         >
           Falar com o CTO →
