@@ -14,6 +14,8 @@ A `main` provavelmente publica em produção (useaxiom.cloud). Marque cada item 
 - **Reduced motion:** suporte completo, em CSS, Framer Motion, canvas e vídeos (ver abaixo).
 - **Infra:** `vitest` (testes em `src/lib/telemetry/__tests__`), `components.json` (shadcn/React Bits)
   e `.env.example`. A pasta `src/components/vendor/` fica fora da lint.
+- **Analytics (segunda leva, depois do PR #1):** GA4 + Meta Pixel opcionais via env, helper
+  `trackEvent` em `src/lib/analytics` e eventos nos CTAs, no footer e no Live Ops (ver seção 8).
 
 Rever o diff: `git log --oneline main..feat/interactive-upgrade` e `git diff main...feat/interactive-upgrade --stat`.
 
@@ -21,7 +23,8 @@ Rever o diff: `git log --oneline main..feat/interactive-upgrade` e `git diff mai
 
 - [ ] `npx -y pnpm@10.32.0 install` (o `pnpm` global trava neste repo por causa do `packageManager`)
 - [ ] `npx tsc --noEmit`
-- [ ] `npx -y pnpm@10.32.0 test` (44 testes)
+- [ ] `npx -y pnpm@10.32.0 test` (55 testes)
+- [ ] `npx eslint src` (o `pnpm lint` sozinho falha por causa da pasta `dev/` versionada desde o primeiro commit)
 - [ ] `npx -y pnpm@10.32.0 build`
 - [ ] O deploy de preview da branch (Vercel ou similar) sobe sem erro
 
@@ -86,7 +89,27 @@ Nada disso mudou nesta branch, mas vale decidir antes de divulgar a página nova
 - [ ] Não há favicon/ícone em `src/app/` (`icon.png` ou `favicon.ico`)
 - [ ] Teste o compartilhamento no WhatsApp/LinkedIn (Post Inspector) depois do deploy
 
-## 8. Depois do merge
+## 8. Analytics (GA4 + Meta Pixel)
+
+Os IDs são **lidos no build**. Configure na Vercel (Settings → Environment Variables, ambiente Production)
+e faça um novo deploy:
+
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID` = ID de medição do fluxo web do GA4 (`G-XXXXXXXXXX`)
+- `NEXT_PUBLIC_META_PIXEL_ID` = ID numérico do pixel
+
+- [ ] **Sem as duas variáveis:** nenhum script de terceiros carrega e os eventos viram no-op (comportamento atual)
+- [ ] Um ID com formato inválido é ignorado (o script daquele serviço não carrega)
+- [ ] Com os IDs: o GA4 DebugView e o Meta Events Manager → Test Events recebem `page_view`/`PageView`
+- [ ] Clicar "Falar com o CTO" no hero, em Problems e no footer gera `cta_founder_click`
+  (com `button_location` = `hero` / `problems` / `footer`) e `InitiateCheckout` no Pixel
+- [ ] O link do footer gera também `social_click` (`network: whatsapp`)
+- [ ] "Ver a operação ao vivo ↓" e o botão pausar/retomar do Live Ops geram `simulator_interact`
+  (`open_from_hero`, `pause`, `resume`), no máximo 1 por ação a cada 2 s
+- [ ] **LGPD:** GA4 e Pixel carregam sem banner de consentimento. Decida se precisa de um antes de ligar os IDs
+- [ ] No GA4, registre `button_location`, `plan_type`, `network`, `simulator`, `action` e `app_name`
+  como dimensões personalizadas (escopo de evento) para aparecerem nos relatórios
+
+## 9. Depois do merge
 
 - [ ] O deploy de produção terminou e a página abre em useaxiom.cloud
 - [ ] Lighthouse mobile: performance e acessibilidade sem regressão em relação à `main` anterior

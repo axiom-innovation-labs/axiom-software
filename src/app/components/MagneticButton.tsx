@@ -8,10 +8,12 @@ export default function MagneticButton({
   href,
   children,
   strength = 0.35,
+  onClick,
 }: {
   href: string;
   children: React.ReactNode;
   strength?: number;
+  onClick?: () => void;
 }) {
   const area = useRef<HTMLDivElement>(null);
   // Reduced motion: o botão fica parado (sem atração magnética).
@@ -44,6 +46,7 @@ export default function MagneticButton({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={onClick}
         style={{ x: sx, y: sy }}
         className="group relative inline-flex items-center gap-3 rounded-full border border-brand-cyan/60 bg-brand-cyan/10 px-8 py-4 font-display text-sm font-medium uppercase tracking-widest text-white shadow-[0_0_40px_-8px_rgba(0,210,255,0.6)] backdrop-blur transition-colors hover:bg-brand-cyan hover:text-black"
       >

@@ -1,3 +1,5 @@
+import TrackedLink from "./TrackedLink";
+
 export default function Footer() {
   // Fixo no fundo (z-0) e coberto pelo <main> (z-10): o main desliza e revela o footer.
   return (
@@ -11,14 +13,16 @@ export default function Footer() {
       </p>
       <div className="relative flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-zinc-400 md:flex-row md:items-center md:justify-between">
         <p>AXIOM © 2026. Construído com obsessão pela engenharia base.</p>
-        <a
+        <TrackedLink
           href="https://wa.me/5581994532077"
           target="_blank"
           rel="noopener noreferrer"
+          cta={{ buttonLocation: "footer" }}
+          social={{ network: "whatsapp", buttonLocation: "footer" }}
           className="link-underline w-fit text-white"
         >
           Falar com o CTO no WhatsApp →
-        </a>
+        </TrackedLink>
       </div>
     </footer>
   );

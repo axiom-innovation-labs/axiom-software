@@ -1,6 +1,7 @@
 "use client";
 
 import ShapeGrid from "@/components/vendor/ShapeGrid";
+import { trackCtaClick, trackSimulatorInteract } from "@/lib/analytics/track";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import BrandConstellation from "./BrandConstellation";
 import MagneticButton from "./MagneticButton";
@@ -56,9 +57,12 @@ export default function Hero() {
             sua empresa: agentes que automatizam a operação, cortam custo e são verificados a cada passo.
           </p>
           <div style={{ ["--i" as string]: 3 }} className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5 md:mt-10">
-            <MagneticButton href="https://wa.me/5581994532077">Falar com o CTO</MagneticButton>
+            <MagneticButton href="https://wa.me/5581994532077" onClick={() => trackCtaClick("hero")}>
+              Falar com o CTO
+            </MagneticButton>
             <a
               href="#live-ops"
+              onClick={() => trackSimulatorInteract("open_from_hero")}
               className="link-underline inline-flex min-h-11 items-center font-display text-sm uppercase tracking-widest text-zinc-300 transition-colors hover:text-white"
             >
               Ver a operação ao vivo ↓

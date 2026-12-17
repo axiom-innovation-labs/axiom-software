@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAgentTelemetryStream, type AgentTelemetryStream } from "@/hooks/useAgentTelemetryStream";
+import { trackSimulatorInteract } from "@/lib/analytics/track";
 import ActivityLog from "./ActivityLog";
 import Room from "./Room";
 import SubtleNumber from "./SubtleNumber";
@@ -140,7 +141,10 @@ export default function LiveOps() {
               <span>activity.log</span>
               <button
                 type="button"
-                onClick={() => setFrozen((f) => (f ? null : current))}
+                onClick={() => {
+                  trackSimulatorInteract(held ? "resume" : "pause");
+                  setFrozen((f) => (f ? null : current));
+                }}
                 className="-my-3 -mr-3 inline-flex min-h-11 items-center gap-2 px-3 normal-case tracking-normal text-zinc-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-brand-cyan"
               >
                 <span aria-hidden>{held ? "▶" : "❚❚"}</span>
